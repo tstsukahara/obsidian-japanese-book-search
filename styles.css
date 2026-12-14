@@ -42,12 +42,6 @@
 	font-size: 1.25rem;
 }
 
-.jbs-header-copy p {
-	margin: 0.2rem 0 0;
-	color: var(--text-muted);
-	font-size: var(--font-smaller);
-}
-
 .jbs-search-label {
 	margin-bottom: -0.65rem;
 	color: var(--text-muted);
@@ -62,26 +56,22 @@
 }
 
 .jbs-search-input-wrap {
+	position: relative;
 	display: flex;
 	min-width: 0;
 	flex: 1 1 auto;
 	align-items: center;
-	gap: 0.55rem;
-	padding: 0 0.8rem;
-	border: 1px solid var(--background-modifier-border);
-	border-radius: var(--input-radius);
-	background: var(--background-primary);
-	transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.jbs-search-input-wrap:focus-within {
-	border-color: var(--interactive-accent);
-	box-shadow: 0 0 0 2px var(--interactive-accent-hover);
 }
 
 .jbs-search-icon {
+	position: absolute;
+	left: 0.8rem;
+	top: 50%;
+	z-index: 1;
 	display: flex;
+	transform: translateY(-50%);
 	color: var(--text-faint);
+	pointer-events: none;
 }
 
 .jbs-search-icon svg {
@@ -89,14 +79,24 @@
 	height: 1rem;
 }
 
-.jbs-search-input-wrap input {
+.modal .jbs-search-input-wrap .jbs-search-input {
+	box-sizing: border-box;
+	appearance: none;
+	-webkit-appearance: none;
 	width: 100%;
 	min-width: 0;
-	padding: 0.75rem 0;
-	border: 0;
-	outline: 0;
-	background: transparent;
+	padding: 0.75rem 0.8rem 0.75rem 2.35rem;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--input-radius);
+	outline: none;
+	background: var(--background-primary);
 	box-shadow: none;
+	transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.modal .jbs-search-input-wrap .jbs-search-input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px var(--interactive-accent-hover);
 }
 
 .jbs-search-button {

@@ -154,13 +154,13 @@ class BookSearchModal extends Modal {
 		setIcon(headerIcon, "book-open");
 		const heading = header.createDiv({ cls: "jbs-header-copy" });
 		heading.createEl("h2", { text: t("modalTitle") });
-		heading.createEl("p", { text: t("modalDescription") });
 		const searchLabel = this.contentEl.createEl("label", { text: t("searchLabel"), cls: "jbs-search-label" });
 		const searchRow = this.contentEl.createDiv({ cls: "jbs-search-row" });
 		const inputWrap = searchRow.createDiv({ cls: "jbs-search-input-wrap" });
 		const searchIcon = inputWrap.createDiv({ cls: "jbs-search-icon", attr: { "aria-hidden": "true" } });
 		setIcon(searchIcon, "search");
 		this.inputEl = inputWrap.createEl("input", { type: "search", placeholder: t("searchPlaceholder") });
+		this.inputEl.addClass("jbs-search-input");
 		this.inputEl.id = "jbs-book-search-input";
 		this.inputEl.setAttribute("aria-label", t("searchLabel"));
 		searchLabel.htmlFor = this.inputEl.id;

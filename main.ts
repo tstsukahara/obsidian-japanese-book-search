@@ -4,6 +4,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
+	SecretComponent,
 	Setting,
 	TFile,
 	TFolder,
@@ -15,9 +16,10 @@ import { sourceName, t } from "./src/i18n";
 
 interface PluginSettings {
 	folderPath: string;
+	googleBooksApiKeySecretId: string;
 }
 
-const DEFAULT_SETTINGS: PluginSettings = { folderPath: "" };
+const DEFAULT_SETTINGS: PluginSettings = { folderPath: "", googleBooksApiKeySecretId: "" };
 const INVALID_FILENAME_CHARACTERS = /[\\/:*?"<>|#^\[\]\u0000-\u001f]/gu;
 
 function safeFileTitle(title: string): string {
@@ -36,8 +38,13 @@ export default class JapaneseBookSearchPlugin extends Plugin {
 		this.addCommand({
 			id: "search-books-create-note",
 			name: t("command"),
-			callback: () => new BookSearchModal(this.app, (book) => this.createBookNote(book)).open(),
+			callback: () => new BookSearchModal(this.app, (book) => this.createBookNote(book), () => this.googleBooksApiKey()).open(),
 		});
+	}
+
+	private googleBooksApiKey(): string | undefined {
+		const secretId = this.settings.googleBooksApiKeySecretId;
+		return secretId ? this.app.secretStorage.getSecret(secretId) ?? undefined : undefined;
 	}
 
 	async saveSettings(): Promise<void> {
@@ -118,7 +125,11 @@ class BookSearchModal extends Modal {
 	private statusEl!: HTMLParagraphElement;
 	private resultsEl!: HTMLDivElement;
 
-	constructor(app: App, private readonly onSelect: (book: BookRecord) => Promise<void>) {
+	constructor(
+		app: App,
+		private readonly onSelect: (book: BookRecord) => Promise<void>,
+		private readonly getGoogleBooksApiKey: () => string | undefined,
+	) {
 		super(app);
 	}
 
@@ -163,7 +174,7 @@ class BookSearchModal extends Modal {
 		this.resultsEl.empty();
 		this.statusEl.setText(t("searching"));
 		try {
-			const result = await searchBooks(query);
+			const result = await searchBooks(query, this.getGoogleBooksApiKey());
 			if (!this.modalEl.isConnected) return;
 			if (result.errors.length === 2 && !result.books.length) {
 				this.statusEl.setText(t("allProvidersFailed"));
@@ -229,6 +240,15 @@ class JapaneseBookSearchSettingTab extends PluginSettingTab {
 				.setValue(this.plugin.settings.folderPath)
 				.onChange(async (value) => {
 					this.plugin.settings.folderPath = value;
+					await this.plugin.saveSettings();
+				}));
+		new Setting(containerEl)
+			.setName(t("googleBooksApiKeyName"))
+			.setDesc(t("googleBooksApiKeyDescription"))
+			.addComponent((element) => new SecretComponent(this.app, element)
+				.setValue(this.plugin.settings.googleBooksApiKeySecretId)
+				.onChange(async (secretId) => {
+					this.plugin.settings.googleBooksApiKeySecretId = secretId ?? "";
 					await this.plugin.saveSettings();
 				}));
 		containerEl.createEl("h3", { text: t("apiHeading") });

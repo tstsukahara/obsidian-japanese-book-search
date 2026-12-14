@@ -106,11 +106,12 @@ function parseGoogleRecord(item: Record<string, unknown>): BookRecord | undefine
 	};
 }
 
-async function searchGoogle(query: string): Promise<BookRecord[]> {
+async function searchGoogle(query: string, apiKey?: string): Promise<BookRecord[]> {
 	const url = new URL(GOOGLE_ENDPOINT);
 	url.searchParams.set("q", googleQuery(query));
 	url.searchParams.set("maxResults", String(RESULT_LIMIT));
 	url.searchParams.set("printType", "books");
+	if (apiKey?.trim()) url.searchParams.set("key", apiKey.trim());
 	const response = await requestUrl({ url: url.toString(), method: "GET" });
 	const data: unknown = response.json;
 	if (!data || typeof data !== "object") throw new Error("Invalid Google Books response");
@@ -183,8 +184,8 @@ async function supplementOpenBd(records: BookRecord[]): Promise<BookRecord[]> {
 	return enrichBookRecords(records, await fetchOpenBd(isbns));
 }
 
-export async function searchBooks(query: string): Promise<{ books: BookRecord[]; errors: BookSource[]; usedOpenBdFallback: boolean }> {
-	const [ndl, google] = await Promise.allSettled([searchNdl(query), searchGoogle(query)]);
+export async function searchBooks(query: string, googleBooksApiKey?: string): Promise<{ books: BookRecord[]; errors: BookSource[]; usedOpenBdFallback: boolean }> {
+	const [ndl, google] = await Promise.allSettled([searchNdl(query), searchGoogle(query, googleBooksApiKey)]);
 	const combined = collectCatalogResults(ndl, google);
 	if (combined.books.length) {
 		return { books: await supplementOpenBd(combined.books), errors: combined.errors, usedOpenBdFallback: false };

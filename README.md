@@ -8,6 +8,7 @@ Search for a book by title, author, or ISBN and create an Obsidian note with boo
 - Match results with the same ISBN and fill missing metadata from openBD. ISBN searches also fall back to openBD when the main catalogs return no match.
 - Create a note with `title`, `authors`, `publisher`, `published`, `isbn`, `description`, and `url` properties.
 - Choose a note folder in settings. The default is the vault root.
+- Optionally select a Google Books API key from Obsidian SecretStorage. The plugin stores only the secret ID in its settings and sends the key only to Google Books.
 - English and Japanese interface; desktop and mobile support.
 
 ## Usage
@@ -20,7 +21,7 @@ If a note with the same file name already exists in the selected folder, the plu
 
 ## Network use and metadata
 
-The search query is sent to NDL Search and Google Books. ISBNs returned for matching results are sent to openBD to fill missing book metadata. The plugin does not send note contents or other vault data. Requests use the public APIs listed below; no API key is configured by the plugin.
+The search query is sent to NDL Search and Google Books. If configured, the Google Books API key is sent only to Google Books. The plugin stores the key in Obsidian SecretStorage and saves only its secret ID in plugin settings. ISBNs returned for matching results are sent to openBD to fill missing book metadata. The plugin does not send note contents or other vault data.
 
 - [NDL Search API](https://ndlsearch.ndl.go.jp/help/api): used for Japanese catalog search. NDL Search API usage and metadata provider conditions apply. NDL Search must be credited as a source.
 - [Google Books API](https://developers.google.com/books/docs/v1/using): used for book search and metadata.
@@ -38,6 +39,7 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 - ISBNが一致する候補をまとめ、書誌情報の不足分をopenBDで補います。主要データベースに候補がないISBN検索では、openBDを直接検索します。
 - `title`、`authors`、`publisher`、`published`、`isbn`、`description`、`url` をプロパティに設定します。
 - 設定画面で保存先を選べます。既定の保存先はVault直下です。
+- Google Books APIキーは任意で設定できます。ObsidianのSecretStorageに保存し、プラグイン設定にはSecret IDのみを記録します。キーはGoogle Booksにのみ送信します。
 - 英語と日本語に対応し、デスクトップとモバイルで使えます。
 
 ## 使い方
@@ -50,7 +52,7 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 
 ## 外部APIと書誌情報の利用
 
-検索語はNDLサーチとGoogle Booksに送信します。検索結果に含まれるISBNは、書誌情報の不足分を補うためopenBDに送信します。ノート本文やVault内の他のデータは送信しません。プラグインから公開APIを利用し、APIキーの設定は不要です。
+検索語はNDLサーチとGoogle Booksに送信します。設定した場合、Google Books APIキーはGoogle Booksにのみ送信します。キー本体はObsidianのSecretStorageに保存され、プラグイン設定にはSecret IDのみが保存されます。検索結果に含まれるISBNは、書誌情報の不足分を補うためopenBDに送信します。ノート本文やVault内の他のデータは送信しません。Google Books APIキーの設定は任意です。
 
 - [NDLサーチAPI](https://ndlsearch.ndl.go.jp/help/api)：日本語書籍の検索に使います。APIとデータ提供機関の利用条件が適用されます。NDLサーチのAPIを利用していることをREADMEに明記しています。
 - [Google Books API](https://developers.google.com/books/docs/v1/using)：書籍の検索と書誌情報の取得に使います。

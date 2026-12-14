@@ -165,16 +165,19 @@ class BookSearchModal extends Modal {
 		try {
 			const result = await searchBooks(query);
 			if (!this.modalEl.isConnected) return;
-			if (result.errors.length === 2) {
+			if (result.errors.length === 2 && !result.books.length) {
 				this.statusEl.setText(t("allProvidersFailed"));
 				return;
 			}
+			if (result.usedOpenBdFallback) this.statusEl.setText(t("openbdFallback"));
 			if (result.errors.length && !result.books.length) {
 				this.statusEl.setText(t("partialNoResults"));
 				return;
 			}
-			if (result.errors.length) this.statusEl.setText(t("partialFailure"));
-			else this.statusEl.setText("");
+			if (!result.usedOpenBdFallback) {
+				if (result.errors.length) this.statusEl.setText(t("partialFailure"));
+				else this.statusEl.setText("");
+			}
 			if (!result.books.length) {
 				this.statusEl.setText(t("noResults"));
 				return;

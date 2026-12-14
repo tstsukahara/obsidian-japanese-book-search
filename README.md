@@ -5,7 +5,7 @@ Search for a book by title, author, or ISBN and create an Obsidian note with boo
 ## Features
 
 - Search NDL Search and Google Books at the same time.
-- Match results with the same ISBN and fill missing metadata from openBD.
+- Match results with the same ISBN and fill missing metadata from openBD. ISBN searches also fall back to openBD when the main catalogs return no match.
 - Create a note with `title`, `authors`, `publisher`, `published`, `isbn`, `description`, and `url` properties.
 - Choose a note folder in settings. The default is the vault root.
 - English and Japanese interface; desktop and mobile support.
@@ -35,7 +35,7 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 ## 主な機能
 
 - NDLサーチとGoogle Booksを同時に検索します。
-- ISBNが一致する候補をまとめ、書誌情報の不足分をopenBDで補います。
+- ISBNが一致する候補をまとめ、書誌情報の不足分をopenBDで補います。主要データベースに候補がないISBN検索では、openBDを直接検索します。
 - `title`、`authors`、`publisher`、`published`、`isbn`、`description`、`url` をプロパティに設定します。
 - 設定画面で保存先を選べます。既定の保存先はVault直下です。
 - 英語と日本語に対応し、デスクトップとモバイルで使えます。

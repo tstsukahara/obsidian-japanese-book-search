@@ -156,9 +156,7 @@ function parseOpenBdItem(item: unknown): BookRecord | undefined {
 	};
 }
 
-async function supplementOpenBd(records: BookRecord[]): Promise<BookRecord[]> {
-	const isbns = [...new Set(records.flatMap((record) => record.isbns.map(normalizeIsbn).filter((isbn) => /^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn))))];
-	if (!isbns.length) return records;
+async function fetchOpenBd(isbns: string[]): Promise<BookRecord[]> {
 	const supplements: BookRecord[] = [];
 	for (let index = 0; index < isbns.length; index += 10) {
 		const batch = isbns.slice(index, index + 10);
@@ -176,12 +174,25 @@ async function supplementOpenBd(records: BookRecord[]): Promise<BookRecord[]> {
 			// openBD only enriches results; catalog matches remain useful without it.
 		}
 	}
-	return enrichBookRecords(records, supplements);
+	return supplements;
 }
 
-export async function searchBooks(query: string): Promise<{ books: BookRecord[]; errors: BookSource[] }> {
+async function supplementOpenBd(records: BookRecord[]): Promise<BookRecord[]> {
+	const isbns = [...new Set(records.flatMap((record) => record.isbns.map(normalizeIsbn).filter((isbn) => /^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn))))];
+	if (!isbns.length) return records;
+	return enrichBookRecords(records, await fetchOpenBd(isbns));
+}
+
+export async function searchBooks(query: string): Promise<{ books: BookRecord[]; errors: BookSource[]; usedOpenBdFallback: boolean }> {
 	const [ndl, google] = await Promise.allSettled([searchNdl(query), searchGoogle(query)]);
 	const combined = collectCatalogResults(ndl, google);
-	const books = await supplementOpenBd(combined.books);
-	return { books, errors: combined.errors };
+	if (combined.books.length) {
+		return { books: await supplementOpenBd(combined.books), errors: combined.errors, usedOpenBdFallback: false };
+	}
+	const isbn = normalizeIsbn(query);
+	if (/^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn)) {
+		const books = await fetchOpenBd([isbn]);
+		if (books.length) return { books, errors: combined.errors, usedOpenBdFallback: true };
+	}
+	return { books: [], errors: combined.errors, usedOpenBdFallback: false };
 }

@@ -9,17 +9,19 @@ import {
 	TFile,
 	TFolder,
 	normalizePath,
+	setIcon,
 } from "obsidian";
-import { BookRecord, preferredIsbn, toBookFrontmatter } from "./src/book-data";
+import { BookRecord, preferredIsbn, renderNoteBodyTemplate, toBookFrontmatter } from "./src/book-data";
 import { searchBooks } from "./src/providers";
 import { sourceName, t } from "./src/i18n";
 
 interface PluginSettings {
 	folderPath: string;
 	googleBooksApiKeySecretId: string;
+	noteTemplate: string;
 }
 
-const DEFAULT_SETTINGS: PluginSettings = { folderPath: "", googleBooksApiKeySecretId: "" };
+const DEFAULT_SETTINGS: PluginSettings = { folderPath: "", googleBooksApiKeySecretId: "", noteTemplate: "" };
 const INVALID_FILENAME_CHARACTERS = /[\\/:*?"<>|#^\[\]\u0000-\u001f]/gu;
 
 function safeFileTitle(title: string): string {
@@ -108,7 +110,7 @@ export default class JapaneseBookSearchPlugin extends Plugin {
 				new Notice(t("duplicate", safeTitle));
 				return;
 			}
-			file = await this.app.vault.create(notePath, "");
+			file = await this.app.vault.create(notePath, renderNoteBodyTemplate(this.settings.noteTemplate, book));
 			await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
 				for (const [key, value] of Object.entries(toBookFrontmatter(book))) frontmatter[key] = value;
 			});
@@ -145,25 +147,35 @@ class BookSearchModal extends Modal {
 
 	onOpen(): void {
 		this.contentEl.empty();
-		this.contentEl.createEl("h2", { text: t("modalTitle") });
-		new Setting(this.contentEl)
-			.setName(t("searchLabel"))
-			.addText((component) => {
-				this.inputEl = component.inputEl;
-				component.setPlaceholder(t("searchPlaceholder"));
-				component.inputEl.setAttribute("aria-label", t("searchLabel"));
-				component.inputEl.addEventListener("keydown", (event) => {
-					if (event.key === "Enter") {
-						event.preventDefault();
-						void this.runSearch();
-					}
-				});
-			});
-		const actions = this.contentEl.createDiv({ cls: "jbs-actions" });
-		this.searchButton = actions.createEl("button", { text: t("search"), cls: "mod-cta" });
+		this.modalEl.addClass("jbs-modal");
+		this.contentEl.addClass("jbs-modal-content");
+		const header = this.contentEl.createDiv({ cls: "jbs-header" });
+		const headerIcon = header.createDiv({ cls: "jbs-header-icon", attr: { "aria-hidden": "true" } });
+		setIcon(headerIcon, "book-open");
+		const heading = header.createDiv({ cls: "jbs-header-copy" });
+		heading.createEl("h2", { text: t("modalTitle") });
+		heading.createEl("p", { text: t("modalDescription") });
+		const searchLabel = this.contentEl.createEl("label", { text: t("searchLabel"), cls: "jbs-search-label" });
+		const searchRow = this.contentEl.createDiv({ cls: "jbs-search-row" });
+		const inputWrap = searchRow.createDiv({ cls: "jbs-search-input-wrap" });
+		const searchIcon = inputWrap.createDiv({ cls: "jbs-search-icon", attr: { "aria-hidden": "true" } });
+		setIcon(searchIcon, "search");
+		this.inputEl = inputWrap.createEl("input", { type: "search", placeholder: t("searchPlaceholder") });
+		this.inputEl.id = "jbs-book-search-input";
+		this.inputEl.setAttribute("aria-label", t("searchLabel"));
+		searchLabel.htmlFor = this.inputEl.id;
+		this.inputEl.addEventListener("keydown", (event) => {
+			if (event.key === "Enter") {
+				event.preventDefault();
+				void this.runSearch();
+			}
+		});
+		this.searchButton = searchRow.createEl("button", { cls: "mod-cta jbs-search-button" });
+		const searchButtonIcon = this.searchButton.createSpan({ cls: "jbs-search-button-icon", attr: { "aria-hidden": "true" } });
+		setIcon(searchButtonIcon, "search");
+		this.searchButton.createSpan({ text: t("search") });
 		this.searchButton.addEventListener("click", () => void this.runSearch());
-		actions.createEl("button", { text: t("cancel") }).addEventListener("click", () => this.close());
-		this.statusEl = this.contentEl.createEl("p", { cls: "jbs-status" });
+		this.statusEl = this.contentEl.createEl("p", { cls: "jbs-status", attr: { role: "status", "aria-live": "polite" } });
 		this.resultsEl = this.contentEl.createDiv({ cls: "jbs-results" });
 		this.inputEl.focus();
 	}
@@ -203,6 +215,7 @@ class BookSearchModal extends Modal {
 				this.statusEl.setText(t("noResults"));
 				return;
 			}
+			this.resultsEl.createDiv({ cls: "jbs-result-count", text: t("resultCount", String(result.books.length)) });
 			for (const book of result.books) this.renderResult(book);
 		} catch (error) {
 			console.error("Japanese Book Search: search failed", error);
@@ -215,22 +228,33 @@ class BookSearchModal extends Modal {
 	private renderResult(book: BookRecord): void {
 		const button = this.resultsEl.createEl("button", { cls: "jbs-result" });
 		button.type = "button";
+		const cover = button.createDiv({ cls: "jbs-result-cover", attr: { "aria-hidden": "true" } });
 		const coverUrl = safeCoverUrl(book.coverUrl);
 		if (coverUrl) {
-			const image = button.createEl("img", { cls: "jbs-result-cover", attr: { src: coverUrl, alt: t("coverAlt", book.title), loading: "lazy" } });
-			image.addEventListener("error", () => image.remove(), { once: true });
+			const image = cover.createEl("img", { cls: "jbs-cover-image", attr: { src: coverUrl, alt: "", loading: "lazy" } });
+			image.addEventListener("error", () => {
+				image.remove();
+				setIcon(cover, "book-open");
+				cover.addClass("is-placeholder");
+			}, { once: true });
+		} else {
+			setIcon(cover, "book-open");
+			cover.addClass("is-placeholder");
 		}
 		const content = button.createDiv({ cls: "jbs-result-content" });
-		const title = content.createEl("strong", { text: book.title });
+		content.createEl("strong", { text: book.title, cls: "jbs-result-title" });
 		const details = [
 			book.authors.join(", "),
 			book.publisher,
 			book.published,
 			preferredIsbn(book.isbns),
 		].filter(Boolean);
+		button.setAttribute("aria-label", `${book.title}. ${details.join(". ")}. ${t("selectBook")}`);
 		content.createEl("span", { text: details.join(" · "), cls: "jbs-result-details" });
-		content.createEl("small", { text: book.sources.map(sourceName).join(" + "), cls: "jbs-result-source" });
-		button.setAttribute("aria-label", `${title.textContent ?? book.title}. ${details.join(". ")}`);
+		const sources = content.createDiv({ cls: "jbs-result-sources" });
+		for (const source of book.sources) sources.createSpan({ text: sourceName(source), cls: "jbs-source-badge" });
+		const arrow = button.createDiv({ cls: "jbs-result-arrow", attr: { "aria-hidden": "true" } });
+		setIcon(arrow, "chevron-right");
 		button.addEventListener("click", async () => {
 			this.searchButton.disabled = true;
 			this.resultsEl.querySelectorAll("button").forEach((result) => { result.disabled = true; });
@@ -248,6 +272,11 @@ class JapaneseBookSearchSettingTab extends PluginSettingTab {
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
+		containerEl.addClass("jbs-settings");
+		const intro = containerEl.createDiv({ cls: "jbs-settings-intro" });
+		intro.createEl("h2", { text: t("settingsTitle") });
+		intro.createEl("p", { text: t("settingsDescription") });
+		containerEl.createEl("h3", { text: t("notesSettingsHeading"), cls: "jbs-settings-heading" });
 		new Setting(containerEl)
 			.setName(t("folderName"))
 			.setDesc(t("folderDescription"))
@@ -259,6 +288,17 @@ class JapaneseBookSearchSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				}));
 		new Setting(containerEl)
+			.setName(t("noteTemplateName"))
+			.setDesc(t("noteTemplateDescription"))
+			.addTextArea((component) => component
+				.setPlaceholder(t("noteTemplatePlaceholder"))
+				.setValue(this.plugin.settings.noteTemplate)
+				.onChange(async (value) => {
+					this.plugin.settings.noteTemplate = value;
+					await this.plugin.saveSettings();
+				}));
+		containerEl.createEl("h3", { text: t("networkSettingsHeading"), cls: "jbs-settings-heading" });
+		new Setting(containerEl)
 			.setName(t("googleBooksApiKeyName"))
 			.setDesc(t("googleBooksApiKeyDescription"))
 			.addComponent((element) => new SecretComponent(this.app, element)
@@ -267,7 +307,6 @@ class JapaneseBookSearchSettingTab extends PluginSettingTab {
 					this.plugin.settings.googleBooksApiKeySecretId = secretId ?? "";
 					await this.plugin.saveSettings();
 				}));
-		containerEl.createEl("h3", { text: t("apiHeading") });
-		containerEl.createEl("p", { text: t("apiDescription") });
+		containerEl.createEl("p", { text: t("apiDescription"), cls: "jbs-api-description" });
 	}
 }

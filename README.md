@@ -8,6 +8,7 @@ Search for a book by title, author, or ISBN and create an Obsidian note with boo
 - Match results with the same ISBN and fill missing metadata from openBD. ISBN searches also fall back to openBD when the main catalogs return no match.
 - Show available cover thumbnails in search results.
 - Create a note with `title`, `authors`, `publisher`, `published`, `isbn`, `description`, and `url` properties.
+- Optionally add a Markdown body template with book placeholders such as `{{title}}`, `{{authors}}`, and `{{description}}`.
 - Choose a note folder in settings. The default is the vault root.
 - Optionally select a Google Books API key from Obsidian SecretStorage. The plugin stores only the secret ID in its settings and sends the key only to Google Books.
 - English and Japanese interface; desktop and mobile support.
@@ -19,6 +20,10 @@ Search for a book by title, author, or ISBN and create an Obsidian note with boo
 3. Select a result to create and open its book note.
 
 If a note with the same file name already exists in the selected folder, the plugin stops without creating another note. ISBN-13 is preferred when a result has both ISBN-10 and ISBN-13.
+
+### Note body template
+
+Set an optional template in the plugin settings. Its rendered Markdown is added below the YAML properties generated from the selected book. Leave it empty to create a note with no body text. Available placeholders are `{{title}}`, `{{authors}}`, `{{publisher}}`, `{{published}}`, `{{isbn}}`, `{{description}}`, `{{url}}`, and `{{coverUrl}}`. Unknown placeholders are left unchanged.
 
 ## Network use and metadata
 
@@ -40,6 +45,7 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 - ISBNが一致する候補をまとめ、書誌情報の不足分をopenBDで補います。主要データベースに候補がないISBN検索では、openBDを直接検索します。
 - 検索結果に書影がある場合は、候補一覧にサムネイルを表示します。
 - `title`、`authors`、`publisher`、`published`、`isbn`、`description`、`url` をプロパティに設定します。
+- 設定でMarkdownの本文テンプレートを指定できます。`{{title}}`、`{{authors}}`、`{{description}}`などのプレースホルダーを使えます。
 - 設定画面で保存先を選べます。既定の保存先はVault直下です。
 - Google Books APIキーは任意で設定できます。ObsidianのSecretStorageに保存し、プラグイン設定にはSecret IDのみを記録します。キーはGoogle Booksにのみ送信します。
 - 英語と日本語に対応し、デスクトップとモバイルで使えます。
@@ -51,6 +57,10 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 3. 候補を選ぶと、書籍ノートを作成して開きます。
 
 保存先に同じファイル名のノートがある場合は、重複作成を防ぐため処理を中止します。ISBN-10とISBN-13の両方がある場合は、ISBN-13を保存します。
+
+### ノート本文テンプレート
+
+プラグイン設定でテンプレートを指定すると、選択した書籍のYAMLプロパティの下に、プレースホルダーを展開したMarkdown本文を挿入します。空欄の場合は本文を追加しません。使用できるプレースホルダーは`{{title}}`、`{{authors}}`、`{{publisher}}`、`{{published}}`、`{{isbn}}`、`{{description}}`、`{{url}}`、`{{coverUrl}}`です。未対応のプレースホルダーはそのまま残ります。
 
 ## 外部APIと書誌情報の利用
 

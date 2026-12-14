@@ -49,6 +49,20 @@ export function toBookFrontmatter(book: BookRecord): Record<string, unknown> {
 	return properties;
 }
 
+export function renderNoteBodyTemplate(template: string, book: BookRecord): string {
+	const values: Record<string, string> = {
+		title: book.title,
+		authors: book.authors.join(", "),
+		publisher: book.publisher ?? "",
+		published: book.published ?? "",
+		isbn: preferredIsbn(book.isbns) ?? "",
+		description: book.description ?? "",
+		url: book.url ?? "",
+		coverUrl: book.coverUrl ?? "",
+	};
+	return template.replace(/\{\{\s*([A-Za-z]+)\s*\}\}/gu, (token, name: string) => values[name] ?? token);
+}
+
 export function collectCatalogResults(
 	ndl: PromiseSettledResult<BookRecord[]>,
 	google: PromiseSettledResult<BookRecord[]>,

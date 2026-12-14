@@ -1,0 +1,1 @@
+# obsidian-japanese-book-search

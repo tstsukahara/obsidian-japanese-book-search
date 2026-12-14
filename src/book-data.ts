@@ -8,6 +8,7 @@ export interface BookRecord {
 	isbns: string[];
 	description?: string;
 	url?: string;
+	coverUrl?: string;
 	sources: BookSource[];
 }
 
@@ -75,6 +76,7 @@ function mergeRecords(primary: BookRecord, secondary: BookRecord): BookRecord {
 		isbns,
 		description: firstValue(primary.description, secondary.description),
 		url: firstValue(primary.url, secondary.url),
+		coverUrl: firstValue(primary.coverUrl, secondary.coverUrl),
 		sources: [...new Set([...primary.sources, ...secondary.sources])],
 	};
 }

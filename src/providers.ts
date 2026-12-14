@@ -89,6 +89,9 @@ function parseGoogleRecord(item: Record<string, unknown>): BookRecord | undefine
 	if (!title) return undefined;
 	const authors = Array.isArray(volume.authors) ? volume.authors.filter((value): value is string => typeof value === "string") : [];
 	const identifiers = Array.isArray(volume.industryIdentifiers) ? volume.industryIdentifiers : [];
+	const imageLinks = volume.imageLinks && typeof volume.imageLinks === "object"
+		? volume.imageLinks as Record<string, unknown>
+		: {};
 	const isbns = identifiers.flatMap((value) => {
 		if (!value || typeof value !== "object") return [];
 		const identifier = (value as Record<string, unknown>).identifier;
@@ -102,6 +105,9 @@ function parseGoogleRecord(item: Record<string, unknown>): BookRecord | undefine
 		isbns,
 		description: typeof volume.description === "string" ? volume.description : undefined,
 		url: typeof volume.infoLink === "string" ? volume.infoLink : undefined,
+		coverUrl: typeof imageLinks.thumbnail === "string"
+			? imageLinks.thumbnail
+			: typeof imageLinks.smallThumbnail === "string" ? imageLinks.smallThumbnail : undefined,
 		sources: ["google"],
 	};
 }
@@ -153,6 +159,7 @@ function parseOpenBdItem(item: unknown): BookRecord | undefined {
 		published: typeof data.pubdate === "string" ? data.pubdate : undefined,
 		isbns: isbn ? [isbn] : [],
 		description: openBdDescription(record),
+		coverUrl: typeof data.cover === "string" && data.cover.trim() ? data.cover.trim() : undefined,
 		sources: ["openbd"],
 	};
 }

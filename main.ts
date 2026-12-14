@@ -29,6 +29,16 @@ function safeFileTitle(title: string): string {
 	return windowsReservedName.test(sanitized) ? `_${sanitized}` : sanitized;
 }
 
+function safeCoverUrl(value: string | undefined): string | undefined {
+	if (!value) return undefined;
+	try {
+		const url = new URL(value);
+		return url.protocol === "https:" ? url.toString() : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 export default class JapaneseBookSearchPlugin extends Plugin {
 	settings: PluginSettings = DEFAULT_SETTINGS;
 
@@ -205,15 +215,21 @@ class BookSearchModal extends Modal {
 	private renderResult(book: BookRecord): void {
 		const button = this.resultsEl.createEl("button", { cls: "jbs-result" });
 		button.type = "button";
-		const title = button.createEl("strong", { text: book.title });
+		const coverUrl = safeCoverUrl(book.coverUrl);
+		if (coverUrl) {
+			const image = button.createEl("img", { cls: "jbs-result-cover", attr: { src: coverUrl, alt: t("coverAlt", book.title), loading: "lazy" } });
+			image.addEventListener("error", () => image.remove(), { once: true });
+		}
+		const content = button.createDiv({ cls: "jbs-result-content" });
+		const title = content.createEl("strong", { text: book.title });
 		const details = [
 			book.authors.join(", "),
 			book.publisher,
 			book.published,
 			preferredIsbn(book.isbns),
 		].filter(Boolean);
-		button.createEl("span", { text: details.join(" · "), cls: "jbs-result-details" });
-		button.createEl("small", { text: book.sources.map(sourceName).join(" + "), cls: "jbs-result-source" });
+		content.createEl("span", { text: details.join(" · "), cls: "jbs-result-details" });
+		content.createEl("small", { text: book.sources.map(sourceName).join(" + "), cls: "jbs-result-source" });
 		button.setAttribute("aria-label", `${title.textContent ?? book.title}. ${details.join(". ")}`);
 		button.addEventListener("click", async () => {
 			this.searchButton.disabled = true;

@@ -22,12 +22,13 @@ test("treats corresponding ISBN-10 and ISBN-13 editions as one result", () => {
 test("merges matching records while preserving primary metadata and filling gaps", () => {
 	const result = mergeBookRecords([
 		record({ title: "NDL title", authors: ["NDL author"], isbns: ["978-4-00-000000-2"], sources: ["ndl"] }),
-		record({ title: "Google title", authors: ["Google author"], publisher: "Publisher", isbns: ["9784000000002"], sources: ["google"] }),
+		record({ title: "Google title", authors: ["Google author"], publisher: "Publisher", isbns: ["9784000000002"], coverUrl: "https://books.google.com/cover.jpg", sources: ["google"] }),
 	]);
 	assert.equal(result.length, 1);
 	assert.equal(result[0].title, "NDL title");
 	assert.deepEqual(result[0].authors, ["NDL author"]);
 	assert.equal(result[0].publisher, "Publisher");
+	assert.equal(result[0].coverUrl, "https://books.google.com/cover.jpg");
 	assert.deepEqual(result[0].sources, ["ndl", "google"]);
 });
 

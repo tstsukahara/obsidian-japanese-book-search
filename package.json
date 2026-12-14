@@ -1,0 +1,17 @@
+{
+	"name": "obsidian-japanese-book-search",
+	"version": "1.0.0",
+	"type": "module",
+	"private": true,
+	"description": "Search book catalogs and create book notes in Obsidian.",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "node --experimental-strip-types --test tests/*.test.ts"
+	},
+	"devDependencies": {
+		"esbuild": "0.20.2",
+		"obsidian": "1.16.0",
+		"typescript": "5.9.3"
+	}
+}

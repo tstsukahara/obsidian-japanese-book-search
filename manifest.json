@@ -1,0 +1,10 @@
+{
+	"id": "obsidian-japanese-book-search",
+	"name": "Japanese Book Search",
+	"version": "1.0.0",
+	"minAppVersion": "1.8.7",
+	"description": "Search Japanese and international book catalogs and create book notes.",
+	"author": "tstsukahara",
+	"authorUrl": "https://github.com/tstsukahara",
+	"isDesktopOnly": false
+}

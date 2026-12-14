@@ -1,0 +1,17 @@
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"inlineSourceMap": true,
+		"inlineSources": true,
+		"module": "ESNext",
+		"target": "ES2022",
+		"moduleResolution": "Bundler",
+		"isolatedModules": true,
+		"preserveSymlinks": true,
+		"strict": true,
+		"strictNullChecks": true,
+		"lib": ["DOM", "ES2022"],
+		"skipLibCheck": true
+	},
+	"include": ["main.ts", "src/**/*.ts"]
+}

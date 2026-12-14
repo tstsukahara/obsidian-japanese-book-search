@@ -19,6 +19,8 @@ Search for a book by title, author, or ISBN and create an Obsidian note with boo
 2. Enter a title, author, or ISBN, then run the search.
 3. Select a result to create and open its book note.
 
+ISBN searches accept ISBN-10 and ISBN-13. Hyphens are optional, and the final check digit may be omitted; the plugin calculates an omitted check digit before searching.
+
 If a note with the same file name already exists in the selected folder, the plugin stops without creating another note. ISBN-13 is preferred when a result has both ISBN-10 and ISBN-13.
 
 ### Note body template
@@ -55,6 +57,8 @@ Metadata availability and detail vary by catalog. Search results may be incomple
 1. コマンドパレットから「書籍を検索してノートを作成」を実行します。
 2. 書名、著者名、ISBNのいずれかを入力して検索します。
 3. 候補を選ぶと、書籍ノートを作成して開きます。
+
+ISBN-10とISBN-13に対応しています。ハイフンは省略でき、末尾のチェックディジットがない場合はプラグインが補って検索します。
 
 保存先に同じファイル名のノートがある場合は、重複作成を防ぐため処理を中止します。ISBN-10とISBN-13の両方がある場合は、ISBN-13を保存します。
 

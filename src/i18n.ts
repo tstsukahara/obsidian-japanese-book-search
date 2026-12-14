@@ -4,7 +4,7 @@ const messages = {
 	en: {
 		command: "Search books and create a note",
 		modalTitle: "Search books",
-		modalDescription: "Search by title, author, or ISBN. Choose a result to create a note.",
+		modalDescription: "Search by title, author, or ISBN. ISBN hyphens and the check digit are optional.",
 		searchLabel: "Book title, author, or ISBN",
 		searchPlaceholder: "Enter a title, author, or ISBN",
 		search: "Search",
@@ -44,7 +44,7 @@ const messages = {
 	ja: {
 		command: "書籍を検索してノートを作成",
 		modalTitle: "書籍を検索",
-		modalDescription: "書名・著者名・ISBNで検索できます。候補を選ぶとノートを作成します。",
+		modalDescription: "書名・著者名・ISBNで検索できます。ISBNはハイフンとチェックディジットを省略できます。候補を選ぶとノートを作成します。",
 		searchLabel: "書名・著者名・ISBN",
 		searchPlaceholder: "書名、著者名、ISBNを入力",
 		search: "検索",

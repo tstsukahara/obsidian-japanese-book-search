@@ -16,6 +16,23 @@ export function normalizeIsbn(value: string): string {
 	return value.replace(/[^0-9Xx]/gu, "").toUpperCase();
 }
 
+/** Normalize a search input to a complete ISBN, calculating an omitted check digit. */
+export function normalizeIsbnQuery(value: string): string | undefined {
+	const input = value.trim();
+	if (!input || !/^[0-9Xx\s-]+$/u.test(input)) return undefined;
+	const isbn = normalizeIsbn(input);
+	if (/^\d{9}$/u.test(isbn)) {
+		const sum = [...isbn].reduce((total, digit, index) => total + Number(digit) * (10 - index), 0);
+		const check = (11 - (sum % 11)) % 11;
+		return `${isbn}${check === 10 ? "X" : check}`;
+	}
+	if (/^97[89]\d{9}$/u.test(isbn)) {
+		const sum = [...isbn].reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+		return `${isbn}${(10 - (sum % 10)) % 10}`;
+	}
+	return /^(?:\d{9}[\dX]|97[89]\d{10})$/u.test(isbn) ? isbn : undefined;
+}
+
 function isbn13FromIsbn10(isbn10: string): string | undefined {
 	if (!/^\d{9}[\dX]$/u.test(isbn10)) return undefined;
 	const firstTwelve = `978${isbn10.slice(0, 9)}`;

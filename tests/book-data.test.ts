@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collectCatalogResults, type BookRecord, isbnIdentity, mergeBookRecords, normalizeIsbn, preferredIsbn, toBookFrontmatter } from "../src/book-data.ts";
+import { collectCatalogResults, type BookRecord, isbnIdentity, mergeBookRecords, normalizeIsbn, normalizeIsbnQuery, preferredIsbn, toBookFrontmatter } from "../src/book-data.ts";
 
 const record = (overrides: Partial<BookRecord> = {}): BookRecord => ({
 	title: "サンプル書籍",
@@ -12,6 +12,24 @@ const record = (overrides: Partial<BookRecord> = {}): BookRecord => ({
 
 test("normalizes ISBN punctuation and letter case", () => {
 	assert.equal(normalizeIsbn("978-4-00-000000-X"), "978400000000X");
+});
+
+test("normalizes full ISBN-10 and ISBN-13 with optional hyphens", () => {
+	assert.equal(normalizeIsbnQuery("0-306-40615-2"), "0306406152");
+	assert.equal(normalizeIsbnQuery("978-4-80-025679-9"), "9784800256799");
+	assert.equal(normalizeIsbnQuery("080442957X"), "080442957X");
+});
+
+test("calculates an omitted ISBN check digit", () => {
+	assert.equal(normalizeIsbnQuery("030640615"), "0306406152");
+	assert.equal(normalizeIsbnQuery("080442957"), "080442957X");
+	assert.equal(normalizeIsbnQuery("978480025679"), "9784800256799");
+});
+
+test("does not treat arbitrary text as an ISBN query", () => {
+	assert.equal(normalizeIsbnQuery("The 1984 book"), undefined);
+	assert.equal(normalizeIsbnQuery("12345"), undefined);
+	assert.equal(normalizeIsbnQuery("97912345678"), undefined);
 });
 
 test("treats corresponding ISBN-10 and ISBN-13 editions as one result", () => {

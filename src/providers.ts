@@ -1,5 +1,5 @@
 import { requestUrl } from "obsidian";
-import { BookRecord, BookSource, collectCatalogResults, enrichBookRecords, normalizeIsbn } from "./book-data";
+import { BookRecord, BookSource, collectCatalogResults, enrichBookRecords, normalizeIsbn, normalizeIsbnQuery } from "./book-data";
 
 const NDL_ENDPOINT = "https://ndlsearch.ndl.go.jp/api/sru";
 const GOOGLE_ENDPOINT = "https://www.googleapis.com/books/v1/volumes";
@@ -57,8 +57,8 @@ function parseNdlRecord(record: Element): BookRecord | undefined {
 }
 
 function queryForNdl(query: string): string {
-	const isbn = normalizeIsbn(query);
-	if (/^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn)) return `isbn="${isbn}"`;
+	const isbn = normalizeIsbnQuery(query);
+	if (isbn) return `isbn="${isbn}"`;
 	const escaped = query.replace(/\\/gu, "\\\\").replace(/"/gu, "\\\"");
 	return `title="${escaped}" OR creator="${escaped}"`;
 }
@@ -77,8 +77,8 @@ async function searchNdl(query: string): Promise<BookRecord[]> {
 }
 
 function googleQuery(query: string): string {
-	const isbn = normalizeIsbn(query);
-	return /^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn) ? `isbn:${isbn}` : query;
+	const isbn = normalizeIsbnQuery(query);
+	return isbn ? `isbn:${isbn}` : query;
 }
 
 function parseGoogleRecord(item: Record<string, unknown>): BookRecord | undefined {
@@ -197,8 +197,8 @@ export async function searchBooks(query: string, googleBooksApiKey?: string): Pr
 	if (combined.books.length) {
 		return { books: await supplementOpenBd(combined.books), errors: combined.errors, usedOpenBdFallback: false };
 	}
-	const isbn = normalizeIsbn(query);
-	if (/^(?:97[89]\d{10}|\d{9}[\dX])$/u.test(isbn)) {
+	const isbn = normalizeIsbnQuery(query);
+	if (isbn) {
 		const books = await fetchOpenBd([isbn]);
 		if (books.length) return { books, errors: combined.errors, usedOpenBdFallback: true };
 	}
